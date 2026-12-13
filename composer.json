@@ -1,0 +1,19 @@
+{
+  "name": "f16inkin/orb-rbac",
+  "type": "project",
+  "description": "Role based access control for ORB micro framework",
+  "keywords": [],
+  "license": "GPL-3.0-only",
+  "autoload": {
+    "psr-4": {
+      "F16inkin\\ORB\\RBAC\\Account\\": "src/Account",
+      "F16inkin\\ORB\\Auth\\Authentication\\": "src/Authentication"
+    }
+  },
+  "require": {
+    "f16inkin/orb-engine": "^2.0.0",
+    "ext-pdo": "*",
+    "league/container": "^4.2",
+    "php-di/php-di": "^7.0"
+  }
+}
