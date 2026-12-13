@@ -6,8 +6,12 @@
   "license": "GPL-3.0-only",
   "autoload": {
     "psr-4": {
-      "F16inkin\\ORB\\RBAC\\Account\\": "src/Account",
-      "F16inkin\\ORB\\Auth\\Authentication\\": "src/Authentication"
+      "F16inkin\\ORB\\RBAC\\Authorizer\\": "src/Authorizer",
+      "F16inkin\\ORB\\RBAC\\Permissions\\": "src/Permissions",
+      "F16inkin\\ORB\\RBAC\\Roles\\": "src/Roles",
+      "F16inkin\\ORB\\RBAC\\Rules\\": "src/Rules",
+      "F16inkin\\ORB\\RBAC\\User\\": "src/User",
+      "F16inkin\\ORB\\RBAC\\Test\\": "src/Test"
     }
   },
   "require": {
