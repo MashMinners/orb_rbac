@@ -8,7 +8,12 @@ final readonly class Permission
 {
     public function __construct(
         public string $name,
-        public string $description,
-    ) {}
+        public string $description
+    )
+    {
+        if ($name === '') {
+            throw new \InvalidArgumentException('Permission name must not be empty');
+        }
+    }
 
 }
