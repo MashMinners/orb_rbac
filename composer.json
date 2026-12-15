@@ -6,7 +6,7 @@
   "license": "GPL-3.0-only",
   "autoload": {
     "psr-4": {
-      "F16inkin\\ORB\\RBAC\\Authorizer\\": "src/Authorizer",
+      "F16inkin\\ORB\\RBAC\\Authorizer\\": "src/AccessChecker",
       "F16inkin\\ORB\\RBAC\\Permissions\\": "src/Permissions",
       "F16inkin\\ORB\\RBAC\\Roles\\": "src/Roles",
       "F16inkin\\ORB\\RBAC\\Rules\\": "src/Rules",
