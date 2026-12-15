@@ -60,7 +60,7 @@ class PdoRoleRepository implements IRoleRepository
         try {
             $stmt = $this->pdo->prepare(
                 'INSERT INTO roles (name, description) VALUES (:name, :description)
-                 ON CON DUPLICATE KEY UPDATE description = VALUES(description)'
+                 ON DUPLICATE KEY UPDATE description = VALUES(description)'
             );
             $stmt->execute([
                 'name'        => $role->name,
