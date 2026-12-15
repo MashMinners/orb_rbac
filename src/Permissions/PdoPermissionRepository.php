@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace F16inkin\ORB\RBAC\Permissions;
 
+use PDO;
+
 class PdoPermissionRepository implements IPermissionRepository
 {
     public function __construct(private PDO $pdo) {}
