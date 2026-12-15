@@ -25,33 +25,6 @@ class PdoUserRepository implements IUserRepository
         return $this->userHydrator->hydrateUser($row, $this->loadRolesFor([$row['id']])[$row['id']] ?? []);
     }
 
-    public function findById(UserId $id): ?User
-    {
-        return $this->findOne('id', $id->value);
-    }
-
-    public function findByEmail(string $email): ?User
-    {
-        return $this->findOne('email', $email);
-    }
-
-    /** @return iterable<User> */
-    public function all(): iterable
-    {
-        $rows = $this->pdo->query('SELECT id, email FROM users')
-            ->fetchAll(PDO::FETCH_ASSOC);
-
-        if ($rows === []) {
-            return;
-        }
-
-        $rolesByUser = $this->loadRolesFor(array_column($rows, 'id'));
-
-        foreach ($rows as $row) {
-            yield $this->userHydrator->hydrateUser($row, $rolesByUser[$row['id']] ?? []);
-        }
-    }
-
     /**
      * Загружает роли (с правами) для набора пользователей одним-двумя запросами.
      *
@@ -127,5 +100,92 @@ class PdoUserRepository implements IUserRepository
         }
 
         return $map;
+    }
+
+    public function findById(UserId $id): ?User
+    {
+        return $this->findOne('id', $id->value);
+    }
+
+    public function findByEmail(string $email): ?User
+    {
+        return $this->findOne('email', $email);
+    }
+
+    /** @return iterable<User> */
+    public function all(): iterable
+    {
+        $rows = $this->pdo->query('SELECT id, email FROM users')
+            ->fetchAll(PDO::FETCH_ASSOC);
+
+        if ($rows === []) {
+            return;
+        }
+
+        $rolesByUser = $this->loadRolesFor(array_column($rows, 'id'));
+
+        foreach ($rows as $row) {
+            yield $this->userHydrator->hydrateUser($row, $rolesByUser[$row['id']] ?? []);
+        }
+    }
+
+    public function save(User $user): void
+    {
+        $this->pdo->beginTransaction();
+        try {
+            // 1. UPSERT пользователя (id/email)
+            $stmt = $this->pdo->prepare(
+                "INSERT INTO users (id, email) VALUES (:id, :email)
+                       ON DUPLICATE KEY UPDATE email = VALUES(email)"
+            );
+            $stmt->execute([
+                'id'    => $user->id->value,
+                'email' => $user->email,
+            ]);
+            // 2. Удалить старые связи ролей
+            $stmt = $this->pdo->prepare(
+                "DELETE FROM user_roles WHERE user_id = :id"
+            );
+            $stmt->execute(['id' => $user->id->value]);
+            // 3. Вставить актуальные роли
+            $roleNames = [];
+            foreach ($user->roles() as $role) {
+                $roleNames[] = $role->name;
+            }
+            if ($roleNames !== []) {
+                $placeholders = implode(',', array_fill(0, count($roleNames), '(?, ?)'));
+                $params = [];
+                foreach ($roleNames as $name) {
+                    $params[] = $user->id->value;
+                    $params[] = $name;
+                }
+                $stmt = $this->pdo->prepare(
+                    "INSERT INTO user_roles (user_id, role_name) VALUES $placeholders"
+                );
+                $stmt->execute($params);
+            }
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * @throws \Throwable
+     */
+    public function delete(UserId $id): void
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $stmt = $this->pdo->prepare('DELETE FROM user_roles WHERE user_id = :id');
+            $stmt->execute(['id' => $id->value]);
+            $stmt = $this->pdo->prepare('DELETE FROM users WHERE id = :id');
+            $stmt->execute(['id' => $id->value]);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
     }
 }

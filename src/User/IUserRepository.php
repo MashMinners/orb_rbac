@@ -8,4 +8,6 @@ interface IUserRepository
     public function findByEmail(string $email): ?User;
     /** @return iterable<User> */
     public function all(): iterable;
+    public function save(User $user): void;
+    public function delete(UserId $id): void;
 }
